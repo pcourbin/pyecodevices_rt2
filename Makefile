@@ -1,4 +1,4 @@
-.PHONY: clean clean-test clean-pyc clean-build docs help
+.PHONY: clean clean-test clean-pyc clean-build docs help lint type test test-all test-pypi coverage dist install
 .DEFAULT_GOAL := help
 
 define BROWSER_PYSCRIPT
@@ -21,10 +21,10 @@ for line in sys.stdin:
 endef
 export PRINT_HELP_PYSCRIPT
 
-BROWSER := python -c "$$BROWSER_PYSCRIPT"
+BROWSER := python3 -c "$$BROWSER_PYSCRIPT"
 
 help:
-	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
+	@python3 -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
 
 clean: clean-build clean-pyc clean-test ## remove all build, test, coverage and Python artifacts
 
@@ -46,23 +46,27 @@ clean-test: ## remove test and coverage artifacts
 	rm -f .coverage
 	rm -fr htmlcov/
 	rm -fr .pytest_cache
+	rm -fr .mypy_cache
+	rm -fr .ruff_cache
 
-lint: ## check style with flake8
-	flake8 pyecodevices_rt2 tests
+lint: ## check style and formatting with ruff
+	ruff check pyecodevices_rt2 tests
+	ruff format --check pyecodevices_rt2 tests
 
-test: ## run tests quickly with the default Python
-	pytest
+type: ## run static type checking with mypy
+	mypy pyecodevices_rt2
+
+test: ## run unit tests quickly with the default Python
+	pytest -m "not integration"
 
 test-all: ## run tests on every Python version with tox
 	tox
 
-test-pypi:
-	python setup.py sdist
-	python setup.py bdist_wheel
+test-pypi: dist ## build and validate distribution archives
 	twine check dist/*
 
 coverage: ## check code coverage quickly with the default Python
-	coverage run --source pyecodevices_rt2 -m pytest
+	coverage run --source pyecodevices_rt2 -m pytest -m "not integration"
 	coverage report -m
 	coverage html
 	$(BROWSER) htmlcov/index.html
@@ -86,9 +90,8 @@ release: dist ## package and upload a release
 	twine upload dist/*
 
 dist: clean ## builds source and wheel package
-	python setup.py sdist
-	python setup.py bdist_wheel
+	python3 -m build
 	ls -l dist
 
 install: clean ## install the package to the active Python's site-packages
-	python setup.py install
+	pip install .

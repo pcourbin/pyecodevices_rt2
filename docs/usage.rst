@@ -118,7 +118,7 @@ You can define a Counter (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_))::
 
     test.value = 20 # Change the value of the counter to 20
     test.add(5) # Add 5 to the counter
-    test.substrat(10) # Substract 10 to the counter
+    test.subtract(10) # Subtract 10 from the counter
 
 DigitalInput
 ------------

@@ -1,342 +1,283 @@
 #!/usr/bin/env python
-"""Tests for `pyecodevices_rt2` package."""
-import logging
+"""Integration tests for `pyecodevices_rt2` against a live EcoDevices RT2 device."""
+
+from __future__ import annotations
+
 import os
 import time
-from datetime import datetime
-from datetime import timedelta
 
 import pytest
 from click.testing import CliRunner
 from dotenv import load_dotenv
-from pyecodevices_rt2 import cli
-from pyecodevices_rt2 import EcoDevicesRT2
-from pyecodevices_rt2.const import PRODUCT_ENTRY
-from pyecodevices_rt2.const import PRODUCT_VALUE
-from pyecodevices_rt2.exceptions import (
-    EcoDevicesRT2RequestError,
-)
 
-_LOGGER = logging.getLogger(__name__)
+from pyecodevices_rt2 import (
+    X4FP,
+    XTHL,
+    Counter,
+    DigitalInput,
+    EcoDevicesRT2,
+    EnOceanSensor,
+    EnOceanSwitch,
+    Post,
+    Relay,
+    SupplierIndex,
+    Toroid,
+    VirtualOutput,
+    cli,
+)
+from pyecodevices_rt2.const import PRODUCT_ENTRY, PRODUCT_VALUE
+from pyecodevices_rt2.exceptions import EcoDevicesRT2RequestError
+
 load_dotenv()
 
 ECORT2_HOST = os.environ.get("ECORT2_HOST", "")
-ECORT2_PORT = os.environ.get("ECORT2_PORT", 80)
+ECORT2_PORT = int(os.environ.get("ECORT2_PORT", 80))
 ECORT2_APIKEY = os.environ.get("ECORT2_APIKEY", "")
 
 
 @pytest.fixture
-def test_ping():
-    ecodevices = None
-    """Sample pytest test function with the pytest fixture as an argument."""
-    if ECORT2_APIKEY != "":
-        ecodevices = EcoDevicesRT2(ECORT2_HOST, ECORT2_PORT, ECORT2_APIKEY)
-        assert ecodevices.ping()
-    else:
-        _LOGGER.warning(
-            """No host/apikey defined in environement variable for GCE Ecodevices RT2.
-Test 'ping' not started."""
-        )
+def live_rt2() -> EcoDevicesRT2:
+    """Create a live EcoDevicesRT2 client if credentials are configured."""
+    if not ECORT2_APIKEY:
+        pytest.skip("No ECORT2_APIKEY defined in environment for live GCE EcoDevices RT2 tests.")
+    ecodevices = EcoDevicesRT2(ECORT2_HOST, ECORT2_PORT, ECORT2_APIKEY)
+    assert ecodevices.ping()
     return ecodevices
 
 
 @pytest.fixture
-def test_cached():
-    ecodevices = None
-    """Sample pytest test function with the pytest fixture as an argument."""
-    if ECORT2_APIKEY != "":
-        ecodevices = EcoDevicesRT2(
-            ECORT2_HOST, ECORT2_PORT, ECORT2_APIKEY, cached_ms=10000
-        )
-        assert ecodevices.ping()
-    else:
-        _LOGGER.warning(
-            """No host/apikey defined in environement variable for GCE Ecodevices RT2.
-Test 'cache' not started."""
-        )
+def live_rt2_cached() -> EcoDevicesRT2:
+    """Create a live cached EcoDevicesRT2 client if credentials are configured."""
+    if not ECORT2_APIKEY:
+        pytest.skip("No ECORT2_APIKEY defined in environment for live GCE EcoDevices RT2 tests.")
+    ecodevices = EcoDevicesRT2(ECORT2_HOST, ECORT2_PORT, ECORT2_APIKEY, cached_ms=10000)
+    assert ecodevices.ping()
     return ecodevices
 
 
-def test_ecodevicesrt2(test_ping):
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'Default' not started.")
-    else:
-        assert isinstance(test_ping.host, str)
-        assert isinstance(test_ping.apikey, str)
-        assert isinstance(test_ping.apiurl, str)
+@pytest.mark.integration
+def test_ecodevicesrt2(live_rt2: EcoDevicesRT2) -> None:
+    assert isinstance(live_rt2.host, str)
+    assert isinstance(live_rt2.port, int)
+    assert isinstance(live_rt2.apikey, str)
+    assert isinstance(live_rt2.apiurl, str)
 
-        assert test_ping.get("Index", "All", PRODUCT_ENTRY) == PRODUCT_VALUE
+    assert live_rt2.get("Index", "All", PRODUCT_ENTRY) == PRODUCT_VALUE
 
-        # Test exceptions
-        with pytest.raises(EcoDevicesRT2RequestError):
-            test_ping.get("Index", "All", "EcoDevicesRT2RequestError")
+    with pytest.raises(EcoDevicesRT2RequestError):
+        live_rt2.get("Index", "All", "EcoDevicesRT2RequestError")
 
 
-def test_ecodevicesrt2_cached(test_cached):
-    if test_cached is None:
-        _LOGGER.warning("No connexion. Test 'cached' not started.")
-    else:
-        cached_ms = test_cached._cached_ms
-        command_get = "Index=All"
-        test_cached.get(
-            command_get, command_value=None, command_entry=PRODUCT_ENTRY
-        ) == PRODUCT_VALUE
-        last_call = test_cached._cached[command_get]["last_call"]
-        time.sleep(1)
-        test_cached.get(
-            command_get, command_value=None, command_entry=PRODUCT_ENTRY
-        ) == PRODUCT_VALUE
-        assert last_call == test_cached._cached[command_get]["last_call"]
-        time.sleep(cached_ms / 1000)
-        test_cached.get(
-            command_get, command_value=None, command_entry=PRODUCT_ENTRY
-        ) == PRODUCT_VALUE
-        assert (test_cached._cached[command_get]["last_call"] - last_call) / timedelta(
-            milliseconds=1
-        ) > cached_ms
-        last_call = test_cached._cached[command_get]["last_call"]
-        time.sleep(2)
-        test_cached.get(
-            command_get, command_value=None, command_entry=PRODUCT_ENTRY, cached_ms=0
-        ) == PRODUCT_VALUE
-        duration = (
-            test_cached._cached[command_get]["last_call"] - last_call
-        ) / timedelta(milliseconds=1)
-        assert duration < cached_ms and duration > 0
+@pytest.mark.integration
+def test_ecodevicesrt2_cached(live_rt2_cached: EcoDevicesRT2) -> None:
+    cached_ms = live_rt2_cached.cached_ms
+    command_get = "Index=All"
+    assert live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY) == PRODUCT_VALUE
+    last_call = live_rt2_cached._cached[command_get]["last_call"]
+    time.sleep(1)
+    assert live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY) == PRODUCT_VALUE
+    assert last_call == live_rt2_cached._cached[command_get]["last_call"]
 
-        last_call = datetime.now()
-        test_cached.get_all_cached()
-        for command in test_cached._cached:
-            duration = (
-                test_cached._cached[command]["last_call"] - last_call
-            ) / timedelta(milliseconds=1)
-            assert duration < 4000 and duration > 0
+    time.sleep(cached_ms / 1000)
+    assert live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY) == PRODUCT_VALUE
+    assert (live_rt2_cached._cached[command_get]["last_call"] - last_call) > cached_ms
+
+    last_call = live_rt2_cached._cached[command_get]["last_call"]
+    time.sleep(2)
+    assert (
+        live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY, cached_ms=0) == PRODUCT_VALUE
+    )
+    duration = live_rt2_cached._cached[command_get]["last_call"] - last_call
+    assert 0 < duration < cached_ms
+
+    before_ms = time.monotonic() * 1000
+    live_rt2_cached.get_all_cached()
+    for command in live_rt2_cached._cached:
+        duration = live_rt2_cached._cached[command]["last_call"] - before_ms
+        assert 0 < duration < 4000
 
 
-def test_counter(test_ping):
-    from pyecodevices_rt2 import Counter
+@pytest.mark.integration
+def test_counter(live_rt2: EcoDevicesRT2) -> None:
+    wait = 1
+    for x in range(1, 13):
+        test = Counter(live_rt2, x)
+        assert isinstance(test.value, int)
+        assert isinstance(test.get_value(1), int)
+        assert isinstance(test.price, (int, float))
+        assert isinstance(test.get_price(1), (int, float))
 
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'Counter' not started.")
-    else:
-        wait = 1
-        for x in range(1, 13):
-            test = Counter(test_ping, x)
-            assert isinstance(test.value, int)
-            assert isinstance(test.get_value(1), int)
-            assert isinstance(test.price, (int, float))
-            assert isinstance(test.get_price(1), (int, float))
+    test = Counter(live_rt2, 1)
+    actual = test.value
+    assert actual is not None
 
-        test = Counter(test_ping, 1)
-        actual = test.value
-        # Test ADD
-        current = test.value
-        assert test.add(5)
-        time.sleep(wait)
-        temp = test.value
-        assert temp == current + 5
-        # Test SUBSTRACT
-        current = test.value
-        assert test.substrat(10)
-        time.sleep(wait)
-        temp = test.value
-        assert temp == current - 10
-        # Test Equal operator and Restore original value
-        test.value = actual
-        time.sleep(wait)
-        temp = test.value
-        assert temp == actual
+    current = test.value
+    assert current is not None
+    assert test.add(5)
+    time.sleep(wait)
+    assert test.value == current + 5
+
+    current = test.value
+    assert current is not None
+    assert test.subtract(10)
+    time.sleep(wait)
+    assert test.value == current - 10
+
+    test.value = actual
+    time.sleep(wait)
+    assert test.value == actual
 
 
-def test_digitalinput(test_ping):
-    from pyecodevices_rt2 import DigitalInput
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'DigitalInput' not started.")
-    else:
-        # Test posts
-        for x in range(1, 13):
-            test = DigitalInput(test_ping, x)
-            assert isinstance(test.status, bool)
+@pytest.mark.integration
+def test_digitalinput(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 13):
+        test = DigitalInput(live_rt2, x)
+        assert isinstance(test.status, bool)
 
 
-def test_enocean(test_ping):
-    from pyecodevices_rt2 import EnOceanSensor, EnOceanSwitch
+@pytest.mark.integration
+def test_enocean(live_rt2: EcoDevicesRT2) -> None:
+    wait = 5
+    for x in range(1, 24):
+        test_sensor = EnOceanSensor(live_rt2, x)
+        assert isinstance(test_sensor.value, (int, float))
 
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'EnOcean' not started.")
-    else:
-        wait = 5
-        for x in range(1, 24):
-            test = EnOceanSensor(test_ping, x)
-            assert isinstance(test.value, (int, float))
+    for x in range(1, 24):
+        test_switch = EnOceanSwitch(live_rt2, x)
+        assert isinstance(test_switch.status, bool)
 
-        for x in range(1, 24):
-            test = EnOceanSwitch(test_ping, x)
-            assert isinstance(test.status, bool)
+    test = EnOceanSwitch(live_rt2, 2)
+    actual = test.status
+    assert actual is not None
 
-        test = EnOceanSwitch(test_ping, 2)
-        actual = test.status
-        # Test OFF
-        assert test.off() is True
-        time.sleep(wait)
-        assert test.status is False
-        # Test ON
-        assert test.on() is True
-        time.sleep(wait)
-        assert test.status is True
-        # Test Toggle
-        assert test.toggle() is True
-        time.sleep(wait)
-        assert test.status is False
-        # Test Equal operator
-        test.status = True
-        time.sleep(wait)
-        assert test.status is True
-        # Restore original value
-        test.status = actual
-        time.sleep(wait)
-        assert test.status == actual
+    assert test.off() is True
+    time.sleep(wait)
+    assert test.status is False
+
+    assert test.on() is True
+    time.sleep(wait)
+    assert test.status is True
+
+    assert test.toggle() is True
+    time.sleep(wait)
+    assert test.status is False
+
+    test.status = True
+    time.sleep(wait)
+    assert test.status is True
+
+    test.status = actual
+    time.sleep(wait)
+    assert test.status == actual
 
 
-def test_post(test_ping):
-    from pyecodevices_rt2 import Post
+@pytest.mark.integration
+def test_post(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 9):
+        test = Post(live_rt2, x)
+        assert isinstance(test.index, (int, float))
+        assert isinstance(test.index_day, (int, float))
+        assert isinstance(test.instant, (int, float))
+        assert isinstance(test.price, (int, float))
+        assert isinstance(test.price_day, (int, float))
 
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'Post' not started.")
-    else:
-        # Test posts
-        for x in range(1, 9):
-            test = Post(test_ping, x)
+    for x in range(1, 9):
+        for y in range(1, 8):
+            test = Post(live_rt2, x, y)
             assert isinstance(test.index, (int, float))
             assert isinstance(test.index_day, (int, float))
             assert isinstance(test.instant, (int, float))
             assert isinstance(test.price, (int, float))
             assert isinstance(test.price_day, (int, float))
 
-        # Test subposts
-        for x in range(1, 9):
-            for y in range(1, 8):
-                test = Post(test_ping, x, y)
-                assert isinstance(test.index, (int, float))
-                assert isinstance(test.index_day, (int, float))
-                assert isinstance(test.instant, (int, float))
-                assert isinstance(test.price, (int, float))
-                assert isinstance(test.price_day, (int, float))
+
+@pytest.mark.integration
+def test_relay(live_rt2: EcoDevicesRT2) -> None:
+    wait = 1
+    for x in range(1, 11):
+        test = Relay(live_rt2, x)
+        assert isinstance(test.status, bool)
+
+    test = Relay(live_rt2, 1)
+    current = test.status
+    assert current is not None
+
+    assert test.off() is True
+    time.sleep(wait)
+    assert test.status is False
+
+    assert test.on() is True
+    time.sleep(wait)
+    assert test.status is True
+
+    assert test.toggle() is True
+    time.sleep(wait)
+    assert test.status is False
+
+    test.status = True
+    time.sleep(wait)
+    assert test.status is True
+
+    test.status = current
+    time.sleep(wait)
+    assert test.status == current
 
 
-def test_relay(test_ping):
-    from pyecodevices_rt2 import Relay
+@pytest.mark.integration
+def test_supplierindex(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 8):
+        test = SupplierIndex(live_rt2, x)
+        assert isinstance(test.value, (int, float))
+        assert isinstance(test.price, (int, float))
 
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'Relay' not started.")
-    else:
-        wait = 1
-        for x in range(1, 11):
-            test = Relay(test_ping, x)
-            assert isinstance(test.status, bool)
 
-        test = Relay(test_ping, 1)
-        current = test.status
-        # Test OFF
-        assert test.off() is True
+@pytest.mark.integration
+def test_toroid(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 21):
+        test = Toroid(live_rt2, x)
+        assert isinstance(test.value, (int, float))
+        assert isinstance(test.price, (int, float))
+
+
+@pytest.mark.integration
+def test_virtualoutput(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 129):
+        test = VirtualOutput(live_rt2, x)
+        assert isinstance(test.status, bool)
+
+
+@pytest.mark.integration
+def test_x4fp(live_rt2: EcoDevicesRT2) -> None:
+    wait = 5
+    for x in range(1, 3):
+        for y in range(1, 5):
+            test = X4FP(live_rt2, x, y)
+            assert test.mode in range(-1, 6)
+
+    test = X4FP(live_rt2, 1, 1)
+    actual = test.mode
+    assert actual is not None
+
+    for x in range(1, 6):
+        test.mode = x
         time.sleep(wait)
-        assert test.status is False
-        # Test ON
-        assert test.on() is True
-        time.sleep(wait)
-        assert test.status is True
-        # Test Toggle
-        assert test.toggle() is True
-        time.sleep(wait)
-        assert test.status is False
-        # Test Equal operator
-        test.status = True
-        time.sleep(wait)
-        assert test.status is True
-        # Restore original value
-        test.status = current
-        time.sleep(wait)
-        assert test.status == current
+        assert test.mode == x
+
+    test.mode = actual
+    time.sleep(wait)
+    assert test.mode == actual
 
 
-def test_supplierindex(test_ping):
-    from pyecodevices_rt2 import SupplierIndex
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'SupplierIndex' not started.")
-    else:
-        for x in range(1, 8):
-            test = SupplierIndex(test_ping, x)
-            assert isinstance(test.value, (int, float))
-            assert isinstance(test.price, (int, float))
+@pytest.mark.integration
+def test_xthl(live_rt2: EcoDevicesRT2) -> None:
+    for x in range(1, 3):
+        test = XTHL(live_rt2, x)
+        assert isinstance(test.humidity, (int, float))
+        assert isinstance(test.luminosity, (int, float))
+        assert isinstance(test.temperature, (int, float))
 
 
-def test_toroid(test_ping):
-    from pyecodevices_rt2 import Toroid
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'Toroid' not started.")
-    else:
-        for x in range(1, 21):
-            test = Toroid(test_ping, x)
-            assert isinstance(test.value, (int, float))
-            assert isinstance(test.price, (int, float))
-
-
-def test_virtualoutput(test_ping):
-    from pyecodevices_rt2 import VirtualOutput
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'VirtualOutput' not started.")
-    else:
-        for x in range(1, 129):
-            test = VirtualOutput(test_ping, x)
-            assert isinstance(test.status, bool)
-
-
-def test_x4fp(test_ping):
-    from pyecodevices_rt2 import X4FP
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'X4FP' not started.")
-    else:
-        wait = 5
-        for x in range(1, 3):
-            for y in range(1, 5):
-                test = X4FP(test_ping, x, y)
-                assert test.mode in range(-1, 6)
-
-        test = X4FP(test_ping, 1, 1)
-        actual = test.mode
-        # Test modes change
-        for x in range(1, 6):
-            test.mode = x
-            time.sleep(wait)
-            assert test.mode == x
-
-        # Restore original value
-        test.value = actual
-        time.sleep(wait)
-        temp = test.value
-        assert temp == actual
-
-
-def test_xthl(test_ping):
-    from pyecodevices_rt2 import XTHL
-
-    if test_ping is None:
-        _LOGGER.warning("No connexion. Test 'XTHL' not started.")
-    else:
-        for x in range(1, 3):
-            test = XTHL(test_ping, x)
-            assert isinstance(test.humidity, (int, float))
-            assert isinstance(test.luminosity, (int, float))
-            assert isinstance(test.temperature, (int, float))
-
-
-def test_command_line_interface():
-    # Test the CLI.
+def test_command_line_interface() -> None:
     runner = CliRunner()
     result = runner.invoke(cli.main)
     assert result.exit_code == 0

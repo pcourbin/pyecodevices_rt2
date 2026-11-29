@@ -2,6 +2,18 @@
 History
 =======
 
+2.0.0 (2026-11-29)
+------------------
+
+* Drop support for Python < 3.11 and add Python 3.11–3.14 support.
+* Migrate packaging and tooling to ``pyproject.toml``, ``ruff``, ``mypy``, and ``bump-my-version``; add ``requests`` to runtime dependencies and ``py.typed`` marker.
+* Reuse a thread-safe ``requests.Session`` in ``EcoDevicesRT2`` (with context manager / ``close()`` support), isolate cache per instance, use ``time.monotonic()`` for cache TTL, and mask ``apikey`` in error messages.
+* Improve error handling and typing across all client and device classes (fix ``XTHL`` return annotations, expose ``EcoDevicesRT2.port``, validate ``X4FP`` module/zone/mode before requests).
+* Invalidate cache on writes in ``AbstractSwitch``, ``X4FP``, and ``Counter`` instead of sleeping and re-reading immediately.
+* Rename ``Counter.substrat`` to ``Counter.subtract`` (keeping ``substrat`` as a deprecated alias).
+* Add a mocked unit test suite independent of a live EcoDevices RT2 and mark live tests with ``@pytest.mark.integration``.
+* Update documentation (``.venv`` workflow and AI/LLM assistance disclosure).
+
 1.3.1 (2022-08-07)
 ------------------
 

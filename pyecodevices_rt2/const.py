@@ -1,3 +1,7 @@
+"""Constants for GCE Ecodevices RT2."""
+
+from typing import Any
+
 PRODUCT_ENTRY = "product"
 PRODUCT_VALUE = "EcoDevices_RT"
 
@@ -5,7 +9,7 @@ INDEX_GET_LINK = "Index=All"
 RESPONSE_ENTRY = "status"
 RESPONSE_SUCCESS_VALUE = "Success"
 
-RT2_API_GET_LINK_CACHED = {
+RT2_API_GET_LINK_CACHED: dict[str, dict[str, Any]] = {
     "Get=D": {},
     "Get=R": {},
     "Get=S": {},
@@ -22,8 +26,7 @@ RT2_API_GET_LINK_CACHED = {
     "Price=all": {},
 }
 
-
-RT2_API = {
+RT2_API: dict[str, Any] = {
     "counter": {
         "value": {
             "get": {"link": "Index=All", "entry": "Index_C%d"},

@@ -101,5 +101,11 @@ ENV/
 # mypy
 .mypy_cache/
 
+# ruff
+.ruff_cache/
+
+# Local manual test scripts
+local_tests/
+
 # IDE settings
 .vscode/
