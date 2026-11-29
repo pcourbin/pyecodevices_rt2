@@ -20,9 +20,7 @@ class Toroid:
 
     def get_value(self, cached_ms: int | None = None) -> float | None:
         """Return the index of toroid."""
-        value: float | None = self._ecort2.get_entry(
-            self._index_get_link, self._index_get_entry, cached_ms=cached_ms
-        )
+        value: float | None = self._ecort2.get_entry(self._index_get_link, self._index_get_entry, cached_ms=cached_ms)
         return value
 
     @property
@@ -32,9 +30,7 @@ class Toroid:
 
     def get_price(self, cached_ms: int | None = None) -> float | None:
         """Return the price of toroid."""
-        price: float | None = self._ecort2.get_entry(
-            self._price_get_link, self._price_get_entry, cached_ms=cached_ms
-        )
+        price: float | None = self._ecort2.get_entry(self._price_get_link, self._price_get_entry, cached_ms=cached_ms)
         return price
 
     @property

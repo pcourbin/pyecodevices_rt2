@@ -22,9 +22,7 @@ class Counter:
 
     def get_value(self, cached_ms: int | None = None) -> int | None:
         """Return the current Counter value."""
-        value: int | None = self._ecort2.get_entry(
-            self._value_get_link, self._value_get_entry, cached_ms=cached_ms
-        )
+        value: int | None = self._ecort2.get_entry(self._value_get_link, self._value_get_entry, cached_ms=cached_ms)
         return value
 
     @property
@@ -62,9 +60,7 @@ class Counter:
 
     def get_price(self, cached_ms: int | None = None) -> float | None:
         """Return the price of counter."""
-        price: float | None = self._ecort2.get_entry(
-            self._price_get_link, self._price_get_entry, cached_ms=cached_ms
-        )
+        price: float | None = self._ecort2.get_entry(self._price_get_link, self._price_get_entry, cached_ms=cached_ms)
         return price
 
     @property

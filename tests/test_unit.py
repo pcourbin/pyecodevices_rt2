@@ -59,15 +59,18 @@ class TestEcoDevicesRT2Client(unittest.TestCase):
         self.addCleanup(rt1.close)
         self.addCleanup(rt2.close)
 
-        with patch.object(
-            rt1._session,
-            "get",
-            return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 1}),
-        ) as mock_get1, patch.object(
-            rt2._session,
-            "get",
-            return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 0}),
-        ) as mock_get2:
+        with (
+            patch.object(
+                rt1._session,
+                "get",
+                return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 1}),
+            ) as mock_get1,
+            patch.object(
+                rt2._session,
+                "get",
+                return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 0}),
+            ) as mock_get2,
+        ):
             self.assertEqual(rt1.get("Get", "R", "R1"), 1)
             self.assertEqual(rt2.get("Get", "R", "R1"), 0)
             self.assertEqual(mock_get1.call_count, 1)
@@ -83,11 +86,12 @@ class TestEcoDevicesRT2Client(unittest.TestCase):
             self.assertEqual(rt2.get("Get", "R", cached_ms=-1), {})
             mock_get.assert_not_called()
 
-        with patch(
-            "pyecodevices_rt2.ecodevices_rt2.time.monotonic",
-            side_effect=[10.0, 10.0, 10.5, 11.5, 11.5, 11.6, 11.6],
-        ):
-            with patch.object(
+        with (
+            patch(
+                "pyecodevices_rt2.ecodevices_rt2.time.monotonic",
+                side_effect=[10.0, 10.0, 10.5, 11.5, 11.5, 11.6, 11.6],
+            ),
+            patch.object(
                 rt2._session,
                 "get",
                 side_effect=[
@@ -95,16 +99,17 @@ class TestEcoDevicesRT2Client(unittest.TestCase):
                     _make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 0}),
                     _make_response({PRODUCT_ENTRY: PRODUCT_VALUE, "R1": 1}),
                 ],
-            ) as mock_get:
-                # 1st call populates cache (t=10.0s)
-                self.assertEqual(rt2.get("Get=R", command_entry="R1"), 1)
-                # 2nd call within 1000ms hits cache (t=10.5s)
-                self.assertEqual(rt2.get("Get=R", command_entry="R1"), 1)
-                # 3rd call after 1000ms refreshes (t=11.5s)
-                self.assertEqual(rt2.get("Get=R", command_entry="R1"), 0)
-                # 4th call with cached_ms=0 forces refresh (t=11.6s)
-                self.assertEqual(rt2.get("Get=R", command_entry="R1", cached_ms=0), 1)
-                self.assertEqual(mock_get.call_count, 3)
+            ) as mock_get,
+        ):
+            # 1st call populates cache (t=10.0s)
+            self.assertEqual(rt2.get("Get=R", command_entry="R1"), 1)
+            # 2nd call within 1000ms hits cache (t=10.5s)
+            self.assertEqual(rt2.get("Get=R", command_entry="R1"), 1)
+            # 3rd call after 1000ms refreshes (t=11.5s)
+            self.assertEqual(rt2.get("Get=R", command_entry="R1"), 0)
+            # 4th call with cached_ms=0 forces refresh (t=11.6s)
+            self.assertEqual(rt2.get("Get=R", command_entry="R1", cached_ms=0), 1)
+            self.assertEqual(mock_get.call_count, 3)
 
         # Negative cached_ms returns cached data when present
         with patch.object(rt2._session, "get") as mock_get:
@@ -350,13 +355,15 @@ class TestDeviceClasses(unittest.TestCase):
             mock_get.assert_not_called()
 
         # Non-success response raises EcoDevicesRT2RequestError
-        with patch.object(
-            self.rt2._session,
-            "get",
-            return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, RESPONSE_ENTRY: "Error"}),
+        with (
+            patch.object(
+                self.rt2._session,
+                "get",
+                return_value=_make_response({PRODUCT_ENTRY: PRODUCT_VALUE, RESPONSE_ENTRY: "Error"}),
+            ),
+            self.assertRaises(EcoDevicesRT2RequestError),
         ):
-            with self.assertRaises(EcoDevicesRT2RequestError):
-                fp.mode = 3
+            fp.mode = 3
 
     def test_cli(self) -> None:
         runner = CliRunner()

@@ -20,9 +20,7 @@ class SupplierIndex(AbstractSensor):
 
     def get_price(self, cached_ms: int | None = None) -> float | None:
         """Return the price of supplier index."""
-        price: float | None = self._ecort2.get_entry(
-            self._price_get_link, self._price_get_entry, cached_ms=cached_ms
-        )
+        price: float | None = self._ecort2.get_entry(self._price_get_link, self._price_get_entry, cached_ms=cached_ms)
         return price
 
     @property

@@ -90,9 +90,7 @@ class EcoDevicesRT2:
             r = self._session.get(self._apiurl, params=params, timeout=self._timeout)
             r.raise_for_status()
         except requests.RequestException as err:
-            raise EcoDevicesRT2ConnectError(
-                f"Ecodevices RT2 connection error on command '{params}': {err}"
-            ) from err
+            raise EcoDevicesRT2ConnectError(f"Ecodevices RT2 connection error on command '{params}': {err}") from err
 
         try:
             content = r.json()
@@ -111,14 +109,13 @@ class EcoDevicesRT2:
             return content
 
         raise EcoDevicesRT2ConnectError(
-            f"Ecodevices RT2 API wrong 'product' name\n"
-            f"Url: {self._sanitize_url(r.request.url)} \nValues: {content}"
+            f"Ecodevices RT2 API wrong 'product' name\nUrl: {self._sanitize_url(r.request.url)} \nValues: {content}"
         )
 
     def ping(self) -> bool:
         """Return True if the Ecodevices RT2 responds with a success status."""
         try:
-            return self.get(INDEX_GET_LINK, command_entry=RESPONSE_ENTRY) == RESPONSE_SUCCESS_VALUE
+            return bool(self.get(INDEX_GET_LINK, command_entry=RESPONSE_ENTRY) == RESPONSE_SUCCESS_VALUE)
         except (requests.RequestException, EcoDevicesRT2ConnectError, EcoDevicesRT2RequestError, ValueError):
             return False
 

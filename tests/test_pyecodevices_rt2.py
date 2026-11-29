@@ -85,8 +85,7 @@ def test_ecodevicesrt2_cached(live_rt2_cached: EcoDevicesRT2) -> None:
     last_call = live_rt2_cached._cached[command_get]["last_call"]
     time.sleep(2)
     assert (
-        live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY, cached_ms=0)
-        == PRODUCT_VALUE
+        live_rt2_cached.get(command_get, command_value=None, command_entry=PRODUCT_ENTRY, cached_ms=0) == PRODUCT_VALUE
     )
     duration = live_rt2_cached._cached[command_get]["last_call"] - last_call
     assert 0 < duration < cached_ms
