@@ -64,10 +64,12 @@ Ready to contribute? Here's how to set up `pyecodevices_rt2` for local developme
 
     $ git clone git@github.com:your_name_here/pyecodevices_rt2.git
 
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
+3. Create and activate a virtual environment, then install your local copy for development::
 
-    $ mkvirtualenv pyecodevices_rt2
     $ cd pyecodevices_rt2/
+    $ python3 -m venv .venv
+    $ source .venv/bin/activate
+    $ python -m pip install --upgrade pip
     $ pip install -e ".[dev]"
 
 4. Create a branch for local development::

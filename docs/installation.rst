@@ -40,10 +40,12 @@ Or download the `tarball`_:
 
     $ curl -OJL https://github.com/pcourbin/pyecodevices_rt2/tarball/master
 
-Once you have a copy of the source, you can install it with:
+Once you have a copy of the source, create a virtual environment and install it with:
 
 .. code-block:: console
 
+    $ python3 -m venv .venv
+    $ source .venv/bin/activate
     $ pip install .
 
 
