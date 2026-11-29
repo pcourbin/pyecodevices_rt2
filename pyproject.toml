@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyecodevices_rt2"
-version = "1.3.4"
+version = "2.0.0"
 description = "Get information from GCE Ecodevices RT2."
 readme = "README.rst"
 license = "MIT"
@@ -95,7 +95,7 @@ check_untyped_defs = true
 ignore_missing_imports = true
 
 [tool.bumpversion]
-current_version = "1.3.4"
+current_version = "2.0.0"
 commit = true
 tag = true
 tag_name = "v{new_version}"

@@ -18,7 +18,7 @@ from .xthl import XTHL
 
 __author__ = """Pierre COURBIN"""
 __email__ = "pierre.courbin@gmail.com"
-__version__ = "1.3.4"
+__version__ = "2.0.0"
 
 __all__ = [
     "X4FP",
