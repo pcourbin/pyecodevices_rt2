@@ -4,18 +4,18 @@ pyecodevices-rt2 - Python `GCE Ecodevices RT2`_
 
 
 .. image:: https://img.shields.io/pypi/v/pyecodevices_rt2.svg
-        :target: https://pypi.python.org/pypi/pyecodevices_rt2
+        :target: https://pypi.org/project/pyecodevices-rt2/
 
 .. image:: https://img.shields.io/pypi/pyversions/pyecodevices_rt2.svg
-        :target: https://pypi.python.org/pypi/pyecodevices_rt2
+        :target: https://pypi.org/project/pyecodevices-rt2/
+
+.. image:: https://github.com/pcourbin/pyecodevices_rt2/actions/workflows/test.yml/badge.svg
+     :target: https://github.com/pcourbin/pyecodevices_rt2/actions/workflows/test.yml
+     :alt: Tests
 
 .. image:: https://readthedocs.org/projects/pyecodevices-rt2/badge/?version=latest
         :target: https://pyecodevices-rt2.readthedocs.io/en/latest/?version=latest
         :alt: Documentation Status
-
-.. image:: https://pyup.io/repos/github/pcourbin/pyecodevices_rt2/shield.svg
-     :target: https://pyup.io/repos/github/pcourbin/pyecodevices_rt2/
-     :alt: Updates
 
 .. image:: https://codecov.io/gh/pcourbin/pyecodevices_rt2/branch/main/graph/badge.svg
      :target: https://codecov.io/gh/pcourbin/pyecodevices_rt2
