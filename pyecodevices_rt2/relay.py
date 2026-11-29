@@ -1,23 +1,23 @@
-from . import AbstractSwitch
-from . import EcoDevicesRT2
+"""Relay device class for GCE Ecodevices RT2."""
+
+from __future__ import annotations
+
+from .abstractswitch import AbstractSwitch
 from .const import RT2_API
+from .ecodevices_rt2 import EcoDevicesRT2
 
 
 class Relay(AbstractSwitch):
-    """Class representing the Relay"""
+    """Class representing the Relay."""
 
     def __init__(self, ecort2: EcoDevicesRT2, id: int) -> None:
-        value_get_link = RT2_API["relay"]["value"]["get"]["link"]
-        value_get_entry = RT2_API["relay"]["value"]["get"]["entry"]
-        value_set_link_on = RT2_API["relay"]["value"]["set"]["link_on"]
-        value_set_link_off = RT2_API["relay"]["value"]["set"]["link_off"]
-        value_set_link_toggle = RT2_API["relay"]["value"]["set"]["link_toggle"]
-        super(Relay, self).__init__(
+        cfg = RT2_API["relay"]["value"]
+        super().__init__(
             ecort2,
             id,
-            value_get_link,
-            value_get_entry,
-            value_set_link_on,
-            value_set_link_off,
-            value_set_link_toggle,
+            cfg["get"]["link"],
+            cfg["get"]["entry"],
+            cfg["set"]["link_on"],
+            cfg["set"]["link_off"],
+            cfg["set"]["link_toggle"],
         )

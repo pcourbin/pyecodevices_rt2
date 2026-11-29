@@ -24,9 +24,9 @@ pyecodevices-rt2 - Python `GCE Ecodevices RT2`_
      :target: `pre-commit`_
      :alt: pre-commit
 
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-     :target: `black`_
-     :alt: Black
+.. image:: https://img.shields.io/badge/code%20style-ruff-000000.svg
+     :target: `ruff`_
+     :alt: Ruff
 
 .. image:: https://img.shields.io/badge/maintainer-%40pcourbin-blue.svg
      :target: `user_profile`_
@@ -106,6 +106,11 @@ Credits
 | This work is inspired by the work of `Aohzan`_.
 | This package was created with Cookiecutter_ and the `audreyr/cookiecutter-pypackage`_ project template.
 
+AI / LLM Assistance
+-------------------
+
+Maintenance, refactoring, and test/documentation updates for this project now make use of AI/LLM coding assistants under maintainer review.
+
 .. _Cookiecutter: https://github.com/audreyr/cookiecutter
 .. _`audreyr/cookiecutter-pypackage`: https://github.com/audreyr/cookiecutter-pypackage
 .. _`GCE Ecodevices RT2`: http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html
@@ -115,6 +120,6 @@ Credits
 .. _`ecodevices_rt2`: https://github.com/pcourbin/ecodevices_rt2
 .. _`Aohzan`: https://github.com/Aohzan/pyecodevices
 .. _`pre-commit`: https://github.com/pre-commit/pre-commit
-.. _`black`: https://github.com/psf/black
+.. _`ruff`: https://docs.astral.sh/ruff/
 .. _`user_profile`: https://github.com/pcourbin
 .. _`buymecoffee`: https://www.buymeacoffee.com/pcourbin

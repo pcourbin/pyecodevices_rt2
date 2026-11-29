@@ -1,11 +1,13 @@
 """Get information from GCE Ecodevices RT2."""
-from .ecodevices_rt2 import EcoDevicesRT2  # noreorder
+
+from __future__ import annotations
+
 from .abstractsensor import AbstractSensor
 from .abstractswitch import AbstractSwitch
 from .counter import Counter
 from .digitalinput import DigitalInput
-from .enocean import EnOceanSensor
-from .enocean import EnOceanSwitch
+from .ecodevices_rt2 import EcoDevicesRT2
+from .enocean import EnOceanSensor, EnOceanSwitch
 from .post import Post
 from .relay import Relay
 from .supplierindex import SupplierIndex
@@ -19,18 +21,18 @@ __email__ = "pierre.courbin@gmail.com"
 __version__ = "1.3.4"
 
 __all__ = [
-    "EcoDevicesRT2",
-    "AbstractSwitch",
-    "AbstractSensor",
-    "EnOceanSwitch",
-    "EnOceanSensor",
-    "Toroid",
-    "Relay",
-    "VirtualOutput",
-    "DigitalInput",
-    "XTHL",
     "X4FP",
+    "XTHL",
+    "AbstractSensor",
+    "AbstractSwitch",
     "Counter",
-    "SupplierIndex",
+    "DigitalInput",
+    "EcoDevicesRT2",
+    "EnOceanSensor",
+    "EnOceanSwitch",
     "Post",
+    "Relay",
+    "SupplierIndex",
+    "Toroid",
+    "VirtualOutput",
 ]
